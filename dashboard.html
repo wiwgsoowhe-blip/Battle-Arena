@@ -133,7 +133,7 @@ onAuthStateChanged(auth, async (user) => {
 
   document.getElementById("playerName").textContent =
     user.displayName || user.email || "Player";
-
+  listenToWallet(user.uid);
   await loadTournaments();
 });
 
