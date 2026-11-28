@@ -177,6 +177,34 @@ function navClick(button,name){
  if(name!=="Home") alert(name+" section is coming soon!");
 }
 </script>
+ <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "battle-arena-fa976.firebaseapp.com",
+  projectId: "battle-arena-fa976",
+  storageBucket: "battle-arena-fa976.firebasestorage.app",
+  messagingSenderId: "451418472047",
+  appId: "1:451418472047:web:1b54679a67f38c53f9579a"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, (user) => {
+  const profile = document.querySelector('.profile');
+
+  if (profile && user) {
+    profile.innerHTML = "👤";
+    profile.title = user.displayName || user.email;
+    profile.onclick = () => {
+      window.location.href = "profile.html";
+    };
+  }
+});
+</script>
 </body>
   </html>
   
