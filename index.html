@@ -197,11 +197,13 @@ onAuthStateChanged(auth, (user) => {
   const profile = document.querySelector('.profile');
 
   if (profile && user) {
-    profile.innerHTML = "👤";
-    profile.title = user.displayName || user.email;
-    profile.onclick = () => {
-      window.location.href = "profile.html";
-    };
+  profile.innerHTML = "👤";
+  profile.title = user.displayName || user.email;
+
+  const link = profile.closest("a");
+  if (link) {
+    link.href = "profile.html";
+  }
   }
 });
 </script>
