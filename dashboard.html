@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BATTLE ARENA | Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #090909;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 18px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #292929;
+  background: #111;
+}
+.logo { color: #ff6a00; font-size: 21px; font-weight: 900; }
+header a { color: white; text-decoration: none; }
+main { max-width: 1000px; margin: auto; padding: 25px 18px; }
+.welcome {
+  background: linear-gradient(120deg,#351400,#17100b,#171717);
+  border: 1px solid #713000;
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+.welcome h1 { margin: 0 0 10px; font-size: 27px; }
+.welcome p { color: #bbb; margin-bottom: 0; }
+.orange { color: #ff7800; }
+.section-title { font-size: 19px; margin: 28px 0 15px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 14px;
+}
+.card {
+  background: #171717;
+  border: 1px solid #303030;
+  border-radius: 13px;
+  padding: 19px;
+}
+.card .emoji { font-size: 27px; }
+.card h3 { margin: 12px 0 6px; }
+.card p { color: #aaa; font-size: 13px; margin: 0; }
+.value { font-size: 23px; font-weight: bold; color: #ff7800; }
+.tournament {
+  background: #171717;
+  border: 1px solid #333;
+  border-radius: 13px;
+  padding: 18px;
+  margin-bottom: 13px;
+}
+.tournament h3 { margin: 0 0 9px; }
+.tournament p { color: #aaa; font-size: 13px; }
+.tag {
+  display: inline-block;
+  background: #3b1c08;
+  color: #ff9a43;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.btn {
+  border: 0;
+  border-radius: 8px;
+  background: #ff6a00;
+  color: white;
+  padding: 12px 17px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn.secondary { background: #292929; }
+footer {
+  text-align: center;
+  color: #777;
+  padding: 25px;
+  font-size: 12px;
+}
+@media(max-width:500px) {
+  .grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .card { padding: 14px; }
+  .welcome h1 { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">⚔ BATTLE ARENA</div>
+  <a href="profile.html">👤 Profile</a>
+</header>
+
+<main>
+  <section class="welcome">
+    <span class="tag">PLAYER DASHBOARD</span>
+    <h1>Welcome, <span class="orange" id="playerName">Player</span>!</h1>
+    <p>Your arena. Your game. Your victory.</p>
+    <div class="actions">
+      <a class="btn" href="#tournaments">Explore Tournaments</a>
+      <a class="btn secondary" href="profile.html">My Profile</a>
+    </div>
+  </section>
+
+  <h2 class="section-title">YOUR OVERVIEW</h2>
+
+  <div class="grid">
+    <div class="card">
+      <div class="emoji">🪙</div>
+      <h3>Coin Wallet</h3>
+      <div class="value">0 Coins</div>
+      <p>Wallet feature coming soon</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🏆</div>
+      <h3>Joined Matches</h3>
+      <div class="value">0</div>
+      <p>No matches joined yet</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🎮</div>
+      <h3>Matches Played</h3>
+      <div class="value">0</div>
+      <p>Your match history</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🥇</div>
+      <h3>Victories</h3>
+      <div class="value">0</div>
+      <p>Your wins</p>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="tournaments">🔥 AVAILABLE TOURNAMENTS</h2>
+
+  <div class="tournament">
+    <span class="tag">DEMO EVENT</span>
+    <h3>Battle Arena Showdown</h3>
+    <p>Mode: Squad | Entry: Details coming soon</p>
+  </div>
+
+  <div class="tournament">
+    <span class="tag">DEMO EVENT</span>
+    <h3>Ultimate Survival Cup</h3>
+    <p>Mode: Solo | Entry: Details coming soon</p>
+  </div>
+
+  <h2 class="section-title">📋 MY MATCH HISTORY</h2>
+  <div class="card">
+    <p>No match history available yet.</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn secondary" id="logoutBtn">LOG OUT</button>
+    <a class="btn secondary" href="index.html">HOME</a>
+  </div>
+</main>
+
+<footer>
+  BATTLE ARENA © 2026 · Play Fair. Fight Hard.
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBgEWKkEumbE02hyisswLUCVBDYkmBD8XA",
+  authDomain: "battle-arena-fa976.firebaseapp.com",
+  projectId: "battle-arena-fa976",
+  storageBucket: "battle-arena-fa976.firebasestorage.app",
+  messagingSenderId: "451418472047",
+  appId: "1:451418472047:web:1b54679a67f38c53f9579a"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    document.getElementById("playerName").textContent =
+      user.displayName || "Player";
+  } else {
+    window.location.replace("login.html");
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.replace("login.html");
+});
+</script>
+
+</body>
+</html>
