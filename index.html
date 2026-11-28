@@ -209,6 +209,20 @@ onAuthStateChanged(auth, (user) => {
   if (link) {
     link.href = "profile.html";
   }
+  } 
+ if (user) {
+    const balance = document.getElementById("homeCoinBalance");
+
+    onSnapshot(doc(db, "users", user.uid), (snapshot) => {
+      const coins = snapshot.exists()
+        ? Number(snapshot.data().coins || 0)
+        : 0;
+
+      balance.textContent = "🪙 " + coins;
+    }, (error) => {
+      console.error("Homepage wallet error:", error);
+      balance.textContent = "🪙 Error";
+    });
   }
 });
 </script>
