@@ -136,7 +136,22 @@ onAuthStateChanged(auth, async (user) => {
   listenToWallet(user.uid);
   await loadTournaments();
 });
+function listenToWallet(uid) {
+  const balance = document.getElementById("coinBalance");
+  const status = document.getElementById("walletStatus");
 
+  onSnapshot(doc(db, "users", uid), (snapshot) => {
+    const coins = snapshot.exists()
+      ? Number(snapshot.data().coins || 0)
+      : 0;
+
+    balance.textContent = coins + " Coins";
+    status.textContent = "Your available balance";
+  }, (error) => {
+    console.error("Wallet loading error:", error);
+    status.textContent = "Wallet could not load: " + error.message;
+  });
+  }
 async function loadTournaments() {
   const list = document.getElementById("tournamentList");
   list.textContent = "Loading tournaments...";
