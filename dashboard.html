@@ -206,14 +206,53 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app) 
 const db = getFirestore(app);
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (user) {
     document.getElementById("playerName").textContent =
       user.displayName || "Player";
+    await loadTournaments();
   } else {
     window.location.replace("login.html");
   }
 });
+
+async function loadTournaments() {
+  const list = document.getElementById("tournamentList");
+  list.textContent = "Loading tournaments...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "tournaments"));
+    list.replaceChildren();
+
+    if (snapshot.empty) {
+      list.textContent = "No tournaments available yet.";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const t = item.data();
+      const card = document.createElement("div");
+      card.className = "tournament";
+
+      const title = document.createElement("h3");
+      title.textContent = t.name || "Tournament";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Mode: " + (t.mode || "-") +
+        " | Map: " + (t.map || "-") +
+        "\nDate: " + (t.dateTime || "-") +
+        "\nEntry Fee: " + (t.entryFeeCoins ?? 0) + " Coins" +
+        "\nSlots: " + (t.maxPlayers ?? "-") +
+        "\nStatus: " + (t.status || "upcoming");
+
+      card.append(title, details);
+      list.append(card);
+    });
+  } catch (error) {
+    list.textContent = "Error loading tournaments: " + error.message;
+  }
+}
 
 document.getElementById("logoutBtn").addEventListener("click", async () => {
   await signOut(auth);
