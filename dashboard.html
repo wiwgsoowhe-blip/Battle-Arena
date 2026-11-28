@@ -151,10 +151,8 @@ footer {
 
   <h2 class="section-title" id="tournaments">🔥 AVAILABLE TOURNAMENTS</h2>
 
-  <div class="tournament">
-    <span class="tag">DEMO EVENT</span>
-    <h3>Battle Arena Showdown</h3>
-    <p>Mode: Squad | Entry: Details coming soon</p>
+  <div id="tournamentList">
+  Loading tournaments...
   </div>
 
   <div class="tournament">
@@ -179,13 +177,22 @@ footer {
 </footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";import {
+  getFirestore,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import {
   getAuth,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+import {
+  getFirestore,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBgEWKkEumbE02hyisswLUCVBDYkmBD8XA",
   authDomain: "battle-arena-fa976.firebaseapp.com",
@@ -196,7 +203,8 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const auth = getAuth(app) 
+const db = getFirestore(app);
 
 onAuthStateChanged(auth, (user) => {
   if (user) {
