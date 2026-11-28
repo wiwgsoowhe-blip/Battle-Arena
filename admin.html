@@ -7,25 +7,28 @@
 <title>BATTLE ARENA | Admin Panel</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{padding:18px;background:#151515;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center}
-.logo{color:#ff7000;font-size:20px;font-weight:900}
-main{max-width:700px;margin:auto;padding:22px 16px}
-h2{color:#ff7900}
-.panel{background:#171717;border:1px solid #333;border-radius:14px;padding:20px;margin:18px 0}
-input,select{width:100%;padding:13px;margin:8px 0 15px;background:#252525;border:1px solid #444;border-radius:8px;color:white;font-size:15px}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{padding:17px;background:#151515;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#ff7000;font-weight:900;font-size:20px}
+main{max-width:760px;margin:auto;padding:20px 15px}
+h2,h3{color:#ff7900}
+.panel{background:#171717;border:1px solid #333;border-radius:13px;padding:18px;margin:17px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#252525;border:1px solid #444;border-radius:8px;color:white;font-size:15px}
+textarea{min-height:75px;resize:vertical}
 label{font-size:13px;color:#bbb}
-button{padding:13px 18px;border:0;border-radius:8px;background:#ff7000;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button{padding:12px 16px;border:0;border-radius:8px;background:#ff7000;color:white;font-weight:bold;cursor:pointer;margin:4px 3px 4px 0}
 button:disabled{opacity:.5}
 .secondary{background:#333}
+.danger{background:#a52b22}
 .event{background:#222;padding:15px;border-radius:9px;margin:12px 0;border-left:3px solid #ff7000}
-.event p{color:#bbb;font-size:13px;line-height:1.6}
-#message{color:#ffad69;line-height:1.5}
+.event p{color:#bbb;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .hidden{display:none}
+#message{color:#ffad69;line-height:1.5}
+.small{color:#999;font-size:12px;line-height:1.5}
+.role{color:#ff9a43;font-weight:bold}
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">⚔ BATTLE ARENA</div>
   <button class="secondary" id="logout">Logout</button>
@@ -36,22 +39,23 @@ button:disabled{opacity:.5}
   <p id="message">Checking admin access...</p>
 
   <section id="adminArea" class="hidden">
+    <p>Logged in role: <span class="role" id="roleName"></span></p>
+
     <div class="panel">
       <h3>🔥 Create Tournament</h3>
-
       <form id="tournamentForm">
         <label>Tournament Name</label>
-        <input id="name" required maxlength="60" placeholder="e.g. Battle Arena Cup">
+        <input id="name" required maxlength="60" placeholder="Battle Arena Cup">
 
         <label>Game Mode</label>
-        <select id="mode" required>
-          <option value="Solo">Solo</option>
-          <option value="Duo">Duo</option>
-          <option value="Squad">Squad</option>
+        <select id="mode">
+          <option>Solo</option>
+          <option>Duo</option>
+          <option>Squad</option>
         </select>
 
         <label>Map</label>
-        <input id="map" required placeholder="e.g. Bermuda">
+        <input id="map" required placeholder="Bermuda">
 
         <label>Match Date & Time</label>
         <input id="dateTime" type="datetime-local" required>
@@ -67,8 +71,23 @@ button:disabled{opacity:.5}
     </div>
 
     <div class="panel">
-      <h3>🏆 Created Tournaments</h3>
+      <h3>🏆 Tournament Management</h3>
       <div id="tournamentList">Loading tournaments...</div>
+    </div>
+
+    <div class="panel" id="walletPanel">
+      <h3>🪙 Player Wallet Management</h3>
+      <p class="small">Use this only after receiving and verifying cash from the player. ₹1 = 1 coin. Enter the player's Firebase UID.</p>
+
+      <label>Player UID</label>
+      <input id="playerUid" placeholder="Enter player Firebase UID">
+
+      <label>Coins to add or deduct</label>
+      <input id="coinAmount" type="number" min="1" max="100000" placeholder="e.g. 100">
+
+      <button id="addCoins">ADD COINS</button>
+      <button id="deductCoins" class="danger">DEDUCT COINS</button>
+      <p id="walletMessage" class="small"></p>
     </div>
 
     <a href="dashboard.html" style="color:#ff8a36">← Player Dashboard</a>
@@ -77,18 +96,21 @@ button:disabled{opacity:.5}
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  getFirestore,doc,getDoc,collection,addDoc,getDocs,serverTimestamp
+  getAuth,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore,doc,getDoc,collection,addDoc,getDocs,
+  updateDoc,deleteDoc,serverTimestamp,runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBgEWKkEumbE02hyisswLUCVBDYkmBD8XA",
-  authDomain: "battle-arena-fa976.firebaseapp.com",
-  projectId: "battle-arena-fa976",
-  storageBucket: "battle-arena-fa976.firebasestorage.app",
-  messagingSenderId: "451418472047",
-  appId: "1:451418472047:web:1b54679a67f38c53f9579a"
+  apiKey:"AIzaSyBgEWKkEumbE02hyisswLUCVBDYkmBD8XA",
+  authDomain:"battle-arena-fa976.firebaseapp.com",
+  projectId:"battle-arena-fa976",
+  storageBucket:"battle-arena-fa976.firebasestorage.app",
+  messagingSenderId:"451418472047",
+  appId:"1:451418472047:web:1b54679a67f38c53f9579a"
 };
 
 const app=initializeApp(firebaseConfig);
@@ -100,12 +122,18 @@ const adminArea=document.getElementById("adminArea");
 const form=document.getElementById("tournamentForm");
 const list=document.getElementById("tournamentList");
 const createBtn=document.getElementById("createBtn");
+const walletPanel=document.getElementById("walletPanel");
+
+let currentRole=null;
+let currentUser=null;
 
 onAuthStateChanged(auth,async(user)=>{
   if(!user){
-    window.location.replace("login.html");
+    location.replace("login.html");
     return;
   }
+
+  currentUser=user;
 
   try{
     const adminDoc=await getDoc(doc(db,"admins",user.uid));
@@ -116,17 +144,26 @@ onAuthStateChanged(auth,async(user)=>{
       return;
     }
 
-    message.textContent="Admin access verified: "+adminDoc.data().role;
+    currentRole=adminDoc.data().role;
+    document.getElementById("roleName").textContent=currentRole;
     adminArea.classList.remove("hidden");
+
+    if(currentRole!=="super_admin"){
+      walletPanel.classList.add("hidden");
+    }
+
+    message.textContent="Admin access verified.";
     await loadTournaments();
 
   }catch(error){
-    message.textContent="Could not verify admin access: "+error.message;
+    message.textContent="Admin verification error: "+error.message;
   }
 });
 
 form.addEventListener("submit",async(e)=>{
   e.preventDefault();
+  if(!currentRole)return;
+
   createBtn.disabled=true;
   message.textContent="Creating tournament...";
 
@@ -139,7 +176,11 @@ form.addEventListener("submit",async(e)=>{
       entryFeeCoins:Number(document.getElementById("fee").value),
       maxPlayers:Number(document.getElementById("slots").value),
       status:"upcoming",
-      createdBy:auth.currentUser.uid,
+      roomId:"",
+      roomPassword:"",
+      result:"",
+      createdBy:currentUser.uid,
+      createdByRole:currentRole,
       createdAt:serverTimestamp()
     });
 
@@ -150,13 +191,15 @@ form.addEventListener("submit",async(e)=>{
     await loadTournaments();
 
   }catch(error){
-    message.textContent="Error: "+error.message;
+    message.textContent="Create error: "+error.message;
   }finally{
     createBtn.disabled=false;
   }
 });
 
 async function loadTournaments(){
+  list.textContent="Loading tournaments...";
+
   try{
     const snapshot=await getDocs(collection(db,"tournaments"));
     list.replaceChildren();
@@ -168,34 +211,166 @@ async function loadTournaments(){
 
     snapshot.forEach((item)=>{
       const t=item.data();
+      const id=item.id;
+
       const card=document.createElement("div");
       card.className="event";
 
       const title=document.createElement("strong");
-      title.textContent=t.name || "Tournament";
+      title.textContent=t.name||"Tournament";
 
       const details=document.createElement("p");
       details.textContent=
-        "Mode: "+(t.mode||"-")+
-        " | Map: "+(t.map||"-")+
+        "Mode: "+(t.mode||"-")+" | Map: "+(t.map||"-")+
         "\nDate: "+(t.dateTime||"-")+
         "\nEntry: "+(t.entryFeeCoins??0)+" coins"+
         " | Slots: "+(t.maxPlayers??"-")+
         "\nStatus: "+(t.status||"-");
 
-      card.append(title,details);
+      const roomLabel=document.createElement("label");
+      roomLabel.textContent="Room ID";
+      const room=document.createElement("input");
+      room.placeholder="Enter room ID";
+      room.value=t.roomId||"";
+
+      const passLabel=document.createElement("label");
+      passLabel.textContent="Room Password";
+      const pass=document.createElement("input");
+      pass.placeholder="Enter room password";
+      pass.value=t.roomPassword||"";
+
+      const statusLabel=document.createElement("label");
+      statusLabel.textContent="Tournament Status";
+      const status=document.createElement("select");
+
+      ["upcoming","live","completed","cancelled"].forEach(value=>{
+        const option=document.createElement("option");
+        option.value=value;
+        option.textContent=value.toUpperCase();
+        status.append(option);
+      });
+      status.value=t.status||"upcoming";
+
+      const resultLabel=document.createElement("label");
+      resultLabel.textContent="Result / Winner Details";
+      const result=document.createElement("textarea");
+      result.placeholder="Enter winner or match result";
+      result.value=t.result||"";
+
+      const save=document.createElement("button");
+      save.textContent="SAVE MATCH DETAILS";
+      save.onclick=async()=>{
+        save.disabled=true;
+        try{
+          await updateDoc(doc(db,"tournaments",id),{
+            roomId:room.value.trim(),
+            roomPassword:pass.value.trim(),
+            status:status.value,
+            result:result.value.trim(),
+            updatedAt:serverTimestamp(),
+            updatedBy:currentUser.uid
+          });
+          message.textContent="Tournament details updated.";
+        }catch(error){
+          message.textContent="Update error: "+error.message;
+        }finally{
+          save.disabled=false;
+        }
+      };
+
+      const remove=document.createElement("button");
+      remove.textContent="DELETE TOURNAMENT";
+      remove.className="danger";
+      remove.onclick=async()=>{
+        if(!confirm("Delete this tournament permanently?"))return;
+        try{
+          await deleteDoc(doc(db,"tournaments",id));
+          message.textContent="Tournament deleted.";
+          await loadTournaments();
+        }catch(error){
+          message.textContent="Delete error: "+error.message;
+        }
+      };
+
+      card.append(title,details,roomLabel,room,passLabel,pass,
+        statusLabel,status,resultLabel,result,save,remove);
       list.append(card);
     });
+
   }catch(error){
     list.textContent="Could not load tournaments: "+error.message;
   }
 }
 
+async function changeCoins(direction){
+  const uid=document.getElementById("playerUid").value.trim();
+  const amount=Number(document.getElementById("coinAmount").value);
+  const walletMessage=document.getElementById("walletMessage");
+
+  if(currentRole!=="super_admin"){
+    walletMessage.textContent="Only Super Admin can manage coins.";
+    return;
+  }
+  if(!uid || !Number.isSafeInteger(amount) || amount<1 || amount>100000){
+    walletMessage.textContent="Enter a valid player UID and coin amount.";
+    return;
+  }
+  if(uid===currentUser.uid){
+    walletMessage.textContent="You cannot change your own admin wallet here.";
+    return;
+  }
+
+  const change=direction*amount;
+  const action=direction===1?"ADD":"DEDUCT";
+
+  if(!confirm(action+" "+amount+" coins for this player?"))return;
+
+  document.getElementById("addCoins").disabled=true;
+  document.getElementById("deductCoins").disabled=true;
+  walletMessage.textContent="Updating wallet...";
+
+  try{
+    const playerRef=doc(db,"users",uid);
+
+    const newBalance=await runTransaction(db,async(transaction)=>{
+      const playerDoc=await transaction.get(playerRef);
+      const oldBalance=playerDoc.exists()?Number(playerDoc.data().coins||0):0;
+
+      if(!Number.isSafeInteger(oldBalance)||oldBalance<0){
+        throw new Error("Player wallet balance is invalid.");
+      }
+
+      const nextBalance=oldBalance+change;
+      if(nextBalance<0)throw new Error("Player does not have enough coins.");
+      if(!Number.isSafeInteger(nextBalance))throw new Error("Balance is too large.");
+
+      transaction.set(playerRef,{
+        uid:uid,
+        coins:nextBalance,
+        updatedAt:serverTimestamp()
+      },{merge:true});
+
+      return nextBalance;
+    });
+
+    walletMessage.textContent="Success! New wallet balance: "+newBalance+" coins.";
+    document.getElementById("coinAmount").value="";
+
+  }catch(error){
+    walletMessage.textContent="Wallet error: "+error.message;
+  }finally{
+    document.getElementById("addCoins").disabled=false;
+    document.getElementById("deductCoins").disabled=false;
+  }
+}
+
+document.getElementById("addCoins").addEventListener("click",()=>changeCoins(1));
+document.getElementById("deductCoins").addEventListener("click",()=>changeCoins(-1));
+
 document.getElementById("logout").addEventListener("click",async()=>{
   await signOut(auth);
-  window.location.replace("login.html");
+  location.replace("login.html");
 });
 </script>
 </body>
-  </html>
-  
+</html>
