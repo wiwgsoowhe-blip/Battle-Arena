@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BATTLE ARENA | Login</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#09090c;color:white;
+ font-family:Arial,sans-serif;display:flex;
+ justify-content:center;align-items:center;padding:20px;
+}
+.container{width:100%;max-width:390px}
+.logo{text-align:center;margin-bottom:28px}
+.logo h1{font-size:30px;font-style:italic;margin:0}
+.logo span{color:#ff8b00}
+.logo p{color:#888;font-size:11px;letter-spacing:3px}
+.card{
+ background:#17171c;border:1px solid #333;
+ border-radius:17px;padding:24px;
+ box-shadow:0 12px 40px #0008;
+}
+.tabs{display:flex;gap:10px;margin-bottom:25px}
+.tabs button{
+ flex:1;padding:12px;border:0;border-radius:7px;
+ background:#29292e;color:#aaa;font-weight:bold;
+}
+.tabs button.active{background:#ff8b00;color:#111}
+h2{font-size:24px;margin:0 0 8px}
+.sub{color:#999;font-size:13px;margin-bottom:23px}
+label{display:block;font-size:12px;color:#bbb;margin:15px 0 7px}
+input{
+ width:100%;padding:14px;background:#0e0e12;
+ border:1px solid #393940;border-radius:7px;
+ color:white;font-size:14px;outline:none;
+}
+input:focus{border-color:#ff8b00}
+.submit{
+ width:100%;padding:14px;margin-top:24px;
+ background:#ff8b00;border:0;border-radius:7px;
+ color:#111;font-size:15px;font-weight:900;
+}
+.note{text-align:center;color:#777;font-size:11px;line-height:1.5;margin-top:17px}
+.guest{
+ display:block;text-align:center;color:#ff9a19;
+ text-decoration:none;margin-top:20px;font-size:13px;
+}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+ <div class="logo">
+  <h1>⚔ BATTLE <span>ARENA</span></h1>
+  <p>YOUR BATTLE. YOUR VICTORY.</p>
+ </div>
+
+ <div class="card">
+  <div class="tabs">
+   <button id="loginTab" class="active" onclick="showForm('login')">LOGIN</button>
+   <button id="signupTab" onclick="showForm('signup')">SIGN UP</button>
+  </div>
+
+  <form id="loginForm" onsubmit="demo(event)">
+   <h2>Welcome Back!</h2>
+   <p class="sub">Enter the battlefield again.</p>
+   <label>Email address</label>
+   <input type="email" placeholder="Enter your email" required>
+   <label>Password</label>
+   <input type="password" placeholder="Enter your password" required>
+   <button class="submit">LOGIN TO BATTLE</button>
+  </form>
+
+  <form id="signupForm" class="hidden" onsubmit="demo(event)">
+   <h2>Join the Arena!</h2>
+   <p class="sub">Create your player account.</p>
+   <label>Player username</label>
+   <input type="text" placeholder="Choose a username" required>
+   <label>Email address</label>
+   <input type="email" placeholder="Enter your email" required>
+   <label>Password</label>
+   <input type="password" minlength="8" placeholder="Create password (8+ characters)" required>
+   <button class="submit">CREATE ACCOUNT</button>
+  </form>
+  <p class="note">Login system preview. Real account creation will be enabled after secure backend setup.</p>
+ </div>
+
+ <a class="guest" href="index.html">← Continue as Guest</a>
+</div>
+
+<script>
+function showForm(type){
+ const login=type==="login";
+ document.getElementById("loginForm").classList.toggle("hidden",!login);
+ document.getElementById("signupForm").classList.toggle("hidden",login);
+ document.getElementById("loginTab").classList.toggle("active",login);
+ document.getElementById("signupTab").classList.toggle("active",!login);
+}
+function demo(event){
+ event.preventDefault();
+ alert("This is a preview. Secure login will be connected soon!");
+}
+</script>
+</body>
+  </html>
+  
