@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BATTLE ARENA | Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#151515;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#ff7000;font-size:20px;font-weight:900}
+main{max-width:700px;margin:auto;padding:22px 16px}
+h2{color:#ff7900}
+.panel{background:#171717;border:1px solid #333;border-radius:14px;padding:20px;margin:18px 0}
+input,select{width:100%;padding:13px;margin:8px 0 15px;background:#252525;border:1px solid #444;border-radius:8px;color:white;font-size:15px}
+label{font-size:13px;color:#bbb}
+button{padding:13px 18px;border:0;border-radius:8px;background:#ff7000;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#333}
+.event{background:#222;padding:15px;border-radius:9px;margin:12px 0;border-left:3px solid #ff7000}
+.event p{color:#bbb;font-size:13px;line-height:1.6}
+#message{color:#ffad69;line-height:1.5}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚔ BATTLE ARENA</div>
+  <button class="secondary" id="logout">Logout</button>
+</header>
+
+<main>
+  <h2>ADMIN CONTROL PANEL</h2>
+  <p id="message">Checking admin access...</p>
+
+  <section id="adminArea" class="hidden">
+    <div class="panel">
+      <h3>🔥 Create Tournament</h3>
+
+      <form id="tournamentForm">
+        <label>Tournament Name</label>
+        <input id="name" required maxlength="60" placeholder="e.g. Battle Arena Cup">
+
+        <label>Game Mode</label>
+        <select id="mode" required>
+          <option value="Solo">Solo</option>
+          <option value="Duo">Duo</option>
+          <option value="Squad">Squad</option>
+        </select>
+
+        <label>Map</label>
+        <input id="map" required placeholder="e.g. Bermuda">
+
+        <label>Match Date & Time</label>
+        <input id="dateTime" type="datetime-local" required>
+
+        <label>Entry Fee (Coins)</label>
+        <input id="fee" type="number" min="0" max="100000" value="0" required>
+
+        <label>Maximum Players</label>
+        <input id="slots" type="number" min="2" max="1000" value="48" required>
+
+        <button id="createBtn" type="submit">CREATE TOURNAMENT</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>🏆 Created Tournaments</h3>
+      <div id="tournamentList">Loading tournaments...</div>
+    </div>
+
+    <a href="dashboard.html" style="color:#ff8a36">← Player Dashboard</a>
+  </section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore,doc,getDoc,collection,addDoc,getDocs,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBgEWKkEumbE02hyisswLUCVBDYkmBD8XA",
+  authDomain: "battle-arena-fa976.firebaseapp.com",
+  projectId: "battle-arena-fa976",
+  storageBucket: "battle-arena-fa976.firebasestorage.app",
+  messagingSenderId: "451418472047",
+  appId: "1:451418472047:web:1b54679a67f38c53f9579a"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const message=document.getElementById("message");
+const adminArea=document.getElementById("adminArea");
+const form=document.getElementById("tournamentForm");
+const list=document.getElementById("tournamentList");
+const createBtn=document.getElementById("createBtn");
+
+onAuthStateChanged(auth,async(user)=>{
+  if(!user){
+    window.location.replace("login.html");
+    return;
+  }
+
+  try{
+    const adminDoc=await getDoc(doc(db,"admins",user.uid));
+
+    if(!adminDoc.exists() ||
+       !["super_admin","tournament_admin"].includes(adminDoc.data().role)){
+      message.textContent="Access denied. You are not an authorized admin.";
+      return;
+    }
+
+    message.textContent="Admin access verified: "+adminDoc.data().role;
+    adminArea.classList.remove("hidden");
+    await loadTournaments();
+
+  }catch(error){
+    message.textContent="Could not verify admin access: "+error.message;
+  }
+});
+
+form.addEventListener("submit",async(e)=>{
+  e.preventDefault();
+  createBtn.disabled=true;
+  message.textContent="Creating tournament...";
+
+  try{
+    await addDoc(collection(db,"tournaments"),{
+      name:document.getElementById("name").value.trim(),
+      mode:document.getElementById("mode").value,
+      map:document.getElementById("map").value.trim(),
+      dateTime:document.getElementById("dateTime").value,
+      entryFeeCoins:Number(document.getElementById("fee").value),
+      maxPlayers:Number(document.getElementById("slots").value),
+      status:"upcoming",
+      createdBy:auth.currentUser.uid,
+      createdAt:serverTimestamp()
+    });
+
+    form.reset();
+    document.getElementById("fee").value=0;
+    document.getElementById("slots").value=48;
+    message.textContent="Tournament created successfully!";
+    await loadTournaments();
+
+  }catch(error){
+    message.textContent="Error: "+error.message;
+  }finally{
+    createBtn.disabled=false;
+  }
+});
+
+async function loadTournaments(){
+  try{
+    const snapshot=await getDocs(collection(db,"tournaments"));
+    list.replaceChildren();
+
+    if(snapshot.empty){
+      list.textContent="No tournaments created yet.";
+      return;
+    }
+
+    snapshot.forEach((item)=>{
+      const t=item.data();
+      const card=document.createElement("div");
+      card.className="event";
+
+      const title=document.createElement("strong");
+      title.textContent=t.name || "Tournament";
+
+      const details=document.createElement("p");
+      details.textContent=
+        "Mode: "+(t.mode||"-")+
+        " | Map: "+(t.map||"-")+
+        "\nDate: "+(t.dateTime||"-")+
+        "\nEntry: "+(t.entryFeeCoins??0)+" coins"+
+        " | Slots: "+(t.maxPlayers??"-")+
+        "\nStatus: "+(t.status||"-");
+
+      card.append(title,details);
+      list.append(card);
+    });
+  }catch(error){
+    list.textContent="Could not load tournaments: "+error.message;
+  }
+}
+
+document.getElementById("logout").addEventListener("click",async()=>{
+  await signOut(auth);
+  window.location.replace("login.html");
+});
+</script>
+</body>
+  </html>
+  
