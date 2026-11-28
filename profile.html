@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | BATTLE ARENA</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #090909;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 25px;
+}
+.container {
+  max-width: 450px;
+  margin: 50px auto;
+  background: #171717;
+  border: 1px solid #383838;
+  border-radius: 18px;
+  padding: 28px;
+  text-align: center;
+}
+.logo {
+  color: #ff6a00;
+  font-size: 25px;
+  font-weight: bold;
+}
+.avatar {
+  width: 85px;
+  height: 85px;
+  margin: 25px auto 15px;
+  border-radius: 50%;
+  background: #292929;
+  border: 2px solid #ff6a00;
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+}
+h2 { margin-bottom: 8px; }
+.email { color: #aaa; overflow-wrap: anywhere; }
+.status { color: #20d47b; margin: 20px 0; }
+button {
+  width: 100%;
+  padding: 14px;
+  background: #ff6a00;
+  border: 0;
+  border-radius: 9px;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.back {
+  display: block;
+  color: #ff8a36;
+  margin-top: 20px;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="logo">BATTLE ARENA</div>
+  <div class="avatar">👤</div>
+  <h2 id="playerName">Loading...</h2>
+  <p class="email" id="playerEmail"></p>
+  <div class="status">● Account Active</div>
+  <button id="logoutBtn">LOG OUT</button>
+  <a class="back" href="index.html">← Back to Home</a>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBgEWKkEumbE02hyisswLUCVBDYkmBD8XA",
+  authDomain: "battle-arena-fa976.firebaseapp.com",
+  projectId: "battle-arena-fa976",
+  storageBucket: "battle-arena-fa976.firebasestorage.app",
+  messagingSenderId: "451418472047",
+  appId: "1:451418472047:web:1b54679a67f38c53f9579a"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    document.getElementById("playerName").textContent =
+      user.displayName || "Player";
+    document.getElementById("playerEmail").textContent =
+      user.email || "";
+  } else {
+    window.location.replace("login.html");
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.replace("login.html");
+});
+</script>
+</body>
+</html>
